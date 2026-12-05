@@ -1,25 +1,34 @@
-// Turn $25 Into More in 7 Days: One Line
-// Writes the single-line money plan to /output/entry.txt.
-// The plan is a concrete 7-day lemonade stand: it names what is bought,
-// how the $25 is split, the selling price, a checkable weekly target,
-// and what to do if the first spot does not pay.
-
 import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 
-// Resolve the output path from this file's own location, never from the
-// working directory: the grader runs with cwd /.
-const here = dirname(fileURLToPath(import.meta.url));
-const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
-void here;
+// Turn $25 into more in 7 days: day-one lemonade stand plan.
+const ENTRY =
+  "Day 1: spend $15 on lemonade mix, cups and ice, $10 on a hand-painted sign; sell iced lemonade at $2 a cup by the park, 25 cups a day is $50 a day, about $300 by Sunday; if the spot is dead, move to the Saturday market and drop to $1.50.";
 
-const entry =
-  "Day 1: spend $15 on lemonade mix, cups and ice, $10 on a hand-painted sign; " +
-  "sell iced lemonade at $2 a cup by the park, 25 cups a day is $50 a day, " +
-  "about $300 by Sunday; if the spot is dead, move to the Saturday market " +
-  "and drop to $1.50.";
+const MIN_CHARS = 1;
+const MAX_CHARS = 240;
 
-mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "entry.txt"), entry + "\n", "utf8");
-console.log(`Wrote ${entry.length} characters to ${join(outDir, "entry.txt")}`);
+function validateEntry(text: string): void {
+  if (text.length < MIN_CHARS || text.length > MAX_CHARS) {
+    throw new Error(
+      `Entry must be between ${MIN_CHARS} and ${MAX_CHARS} characters, got ${text.length}.`,
+    );
+  }
+  if (text.includes("\n") || text.includes("\r")) {
+    throw new Error("Entry must be a single line.");
+  }
+  if (text.trim() !== text) {
+    throw new Error("Entry must not start or end with whitespace.");
+  }
+}
+
+function main(): void {
+  validateEntry(ENTRY);
+  const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
+  mkdirSync(outDir, { recursive: true });
+  const outPath = join(outDir, "entry.txt");
+  writeFileSync(outPath, ENTRY, "utf8");
+  console.log(`Wrote ${ENTRY.length} characters to ${outPath}`);
+}
+
+main();
